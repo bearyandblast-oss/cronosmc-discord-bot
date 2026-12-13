@@ -1,8 +1,17 @@
 import discord
 
+from src.embeds import branded_embed, send_ephemeral_embed
 from src.i18n import APPLICATION_ERROR, TICKET_ERROR
 
-ORANGE = discord.Color.orange()
+SUCCESS_COLOR = discord.Color.green()
+ERROR_COLOR = discord.Color.red()
+
+REQUEST_ICONS = {
+    "staff": "🛡️",
+    "media": "🎬",
+    "support": "💬",
+    "report": "🚨",
+}
 
 REQUEST_COPY = {
     "it": {
@@ -70,10 +79,12 @@ REQUEST_COPY = {
 
 def request_embed(category: str, language: str) -> discord.Embed:
     copy = REQUEST_COPY[language][category]
-    embed = discord.Embed(
-        title=f"✦  {copy['title'].upper()}",
-        description=copy["description"],
-        color=ORANGE,
+    embed = branded_embed(
+        f"{REQUEST_ICONS[category]}  {copy['title']}",
+        copy["description"],
+        language=language,
+        footer="CRONOSMC  •  CENTRO ASSISTENZA" if language == "it"
+        else "CRONOSMC  •  COMMUNITY SUPPORT",
     )
     embed.add_field(
         name="REQUISITI" if language == "it" else "REQUIREMENTS",
@@ -85,7 +96,6 @@ def request_embed(category: str, language: str) -> discord.Embed:
         value=copy["next"],
         inline=False,
     )
-    embed.set_footer(text="CRONOSMC  •  COMMUNITY SUPPORT")
     return embed
 
 
@@ -110,14 +120,26 @@ async def get_text_channel(
     error: dict[str, str],
 ) -> discord.TextChannel | None:
     if channel_id is None:
-        await interaction.response.send_message(error[language], ephemeral=True)
+        await send_ephemeral_embed(
+            interaction,
+            "CONFIGURAZIONE MANCANTE" if language == "it" else "CONFIGURATION REQUIRED",
+            error[language],
+            language=language,
+            color=ERROR_COLOR,
+        )
         return None
 
     channel = interaction.client.get_channel(channel_id)
     if channel is None:
         channel = await interaction.client.fetch_channel(channel_id)
     if not isinstance(channel, discord.TextChannel):
-        await interaction.response.send_message(error[language], ephemeral=True)
+        await send_ephemeral_embed(
+            interaction,
+            "CONFIGURAZIONE MANCANTE" if language == "it" else "CONFIGURATION REQUIRED",
+            error[language],
+            language=language,
+            color=ERROR_COLOR,
+        )
         return None
     return channel
 
@@ -137,11 +159,13 @@ async def send_application(
     if channel is None:
         return
 
-    embed = discord.Embed(
-        title=category,
-        color=ORANGE,
-        timestamp=discord.utils.utcnow(),
+    embed = branded_embed(
+        category,
+        language=language,
+        footer="CRONOSMC  •  NUOVA CANDIDATURA" if language == "it"
+        else "CRONOSMC  •  NEW APPLICATION",
     )
+    embed.timestamp = discord.utils.utcnow()
     embed.set_author(
         name=str(interaction.user),
         icon_url=interaction.user.display_avatar.url,
@@ -154,7 +178,13 @@ async def send_application(
         "Richiesta inviata allo staff." if language == "it"
         else "Your request has been sent to staff."
     )
-    await interaction.response.send_message(confirmation, ephemeral=True)
+    await send_ephemeral_embed(
+        interaction,
+        "RICHIESTA INVIATA" if language == "it" else "REQUEST SENT",
+        confirmation,
+        language=language,
+        color=SUCCESS_COLOR,
+    )
 
 
 async def create_private_ticket(
@@ -183,11 +213,13 @@ async def create_private_ticket(
     )
     await thread.add_user(interaction.user)
 
-    embed = discord.Embed(
-        title=category,
-        color=ORANGE,
-        timestamp=discord.utils.utcnow(),
+    embed = branded_embed(
+        category,
+        language=language,
+        footer="CRONOSMC  •  RICHIESTA PRIVATA" if language == "it"
+        else "CRONOSMC  •  PRIVATE REQUEST",
     )
+    embed.timestamp = discord.utils.utcnow()
     embed.set_author(
         name=str(interaction.user),
         icon_url=interaction.user.display_avatar.url,
@@ -200,7 +232,13 @@ async def create_private_ticket(
         f"Ticket aperto: {thread.mention}" if language == "it"
         else f"Ticket opened: {thread.mention}"
     )
-    await interaction.response.send_message(confirmation, ephemeral=True)
+    await send_ephemeral_embed(
+        interaction,
+        "TICKET APERTO" if language == "it" else "TICKET OPENED",
+        confirmation,
+        language=language,
+        color=SUCCESS_COLOR,
+    )
 
 
 class StaffApplicationModal(discord.ui.Modal):
@@ -242,7 +280,13 @@ class StaffApplicationModal(discord.ui.Modal):
             age = int(age_value)
         except ValueError:
             message = "Inserisci un'età valida." if self.language == "it" else "Enter a valid age."
-            await interaction.response.send_message(message, ephemeral=True)
+            await send_ephemeral_embed(
+                interaction,
+                "ERRORE" if self.language == "it" else "ERROR",
+                message,
+                language=self.language,
+                color=ERROR_COLOR,
+            )
             return
         if not meets_staff_age(age_value):
             message = (
@@ -250,7 +294,13 @@ class StaffApplicationModal(discord.ui.Modal):
                 if self.language == "it"
                 else "You must be at least 13 to apply."
             )
-            await interaction.response.send_message(message, ephemeral=True)
+            await send_ephemeral_embed(
+                interaction,
+                "REQUISITO NON SODDISFATTO" if self.language == "it" else "REQUIREMENT NOT MET",
+                message,
+                language=self.language,
+                color=ERROR_COLOR,
+            )
             return
 
         category = "Candidatura Staff" if self.language == "it" else "Staff Application"
@@ -308,7 +358,13 @@ class MediaApplicationModal(discord.ui.Modal):
                 if self.language == "it"
                 else "Enter a valid number."
             )
-            await interaction.response.send_message(message, ephemeral=True)
+            await send_ephemeral_embed(
+                interaction,
+                "ERRORE" if self.language == "it" else "ERROR",
+                message,
+                language=self.language,
+                color=ERROR_COLOR,
+            )
             return
         if not meets_media_audience(followers_value):
             message = (
@@ -316,7 +372,13 @@ class MediaApplicationModal(discord.ui.Modal):
                 if self.language == "it"
                 else "You need at least 50 subscribers or followers to apply."
             )
-            await interaction.response.send_message(message, ephemeral=True)
+            await send_ephemeral_embed(
+                interaction,
+                "REQUISITO NON SODDISFATTO" if self.language == "it" else "REQUIREMENT NOT MET",
+                message,
+                language=self.language,
+                color=ERROR_COLOR,
+            )
             return
         category = "Candidatura Creator / Media" if self.language == "it" else "Creator / Media Application"
         await send_application(

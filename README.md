@@ -12,6 +12,7 @@ Professional bilingual Discord bot for CronosMC Minecraft server: rules, staff a
 - Creator/media applications require at least 50 subscribers or followers
 - Support requests and player reports open private threads
 - `/ping` - bot latency check
+- All command replies use branded, bilingual CronosMC embeds; confirmations and errors have distinct colors.
 
 Each slash command is implemented in its own module under `src/commands/`
 (`staff.py`, `media.py`, `support.py`, `report.py`, `rules.py`, and `ping.py`).
