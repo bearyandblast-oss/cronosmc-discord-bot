@@ -8,7 +8,7 @@ Professional bilingual Discord bot for CronosMC Minecraft server: rules, staff a
 - `/media` - opens the creator/media application card and form
 - `/support` - opens a private support request
 - `/report` - reports a player in a private thread
-- `/pannello` - publishes a persistent ticket panel in the current channel (Manage Server permission required)
+- `/pannello` - publishes a persistent ticket panel with a category dropdown in the current channel (Manage Server permission required)
 - Staff applications require applicants to be at least 13 years old
 - Creator/media applications require at least 50 subscribers or followers
 - Support requests and player reports open private threads

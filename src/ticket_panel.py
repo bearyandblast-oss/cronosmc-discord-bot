@@ -104,17 +104,17 @@ def ticket_panel_embed(language: str = "it") -> discord.Embed:
         "CENTRO ASSISTENZA CRONOSMC" if language == "it"
         else "CRONOSMC SUPPORT CENTER",
         (
-            "Hai bisogno di una mano? Scegli qui sotto il tipo di richiesta: "
-            "si aprirà un ticket privato con lo staff."
+            "Hai bisogno di una mano? Scegli il tipo di richiesta dal menu qui "
+            "sotto: si aprirà un ticket privato con lo staff."
             if language == "it"
-            else "Need a hand? Choose a request type below to open a private "
-            "ticket with the staff team."
+            else "Need a hand? Choose a request type from the menu below to "
+            "open a private ticket with the staff team."
         ),
         language=language,
         footer="CRONOSMC  •  TICKET CENTER",
     )
     embed.add_field(
-        name="🎫 APRI UNA RICHIESTA" if language == "it" else "🎫 OPEN A REQUEST",
+        name="📋 COSA TI SERVE?" if language == "it" else "📋 WHAT DO YOU NEED?",
         value=(
             "💬 **Supporto**  ·  Domande e problemi\n"
             "🚨 **Segnalazione**  ·  Comportamenti scorretti\n"
@@ -542,5 +542,55 @@ class RequestPanelView(discord.ui.View):
 class TicketPanelView(discord.ui.View):
     def __init__(self, language: str = "it"):
         super().__init__(timeout=None)
-        for category in ("support", "report", "staff", "media"):
-            self.add_item(OpenRequestButton(category, language))
+        self.add_item(TicketCategorySelect(language))
+
+
+class TicketCategorySelect(discord.ui.Select):
+    def __init__(self, language: str):
+        labels = {
+            "it": {
+                "placeholder": "Scegli il tipo di richiesta...",
+                "descriptions": {
+                    "support": "Domande e problemi",
+                    "report": "Segnala una violazione delle regole",
+                    "staff": "Candidati per entrare nello staff",
+                    "media": "Creator e collaborazioni",
+                },
+            },
+            "en": {
+                "placeholder": "Choose a request type...",
+                "descriptions": {
+                    "support": "Questions and issues",
+                    "report": "Report a rule violation",
+                    "staff": "Apply to join the staff team",
+                    "media": "Creators and partnerships",
+                },
+            },
+        }[language]
+        self.language = language
+        super().__init__(
+            placeholder=labels["placeholder"],
+            min_values=1,
+            max_values=1,
+            custom_id=f"cronosmc:ticket-category:{language}",
+            options=[
+                discord.SelectOption(
+                    label=REQUEST_COPY[language][category]["title"],
+                    value=category,
+                    description=labels["descriptions"][category],
+                    emoji=REQUEST_ICONS[category],
+                )
+                for category in ("support", "report", "staff", "media")
+            ],
+        )
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        modal_types = {
+            "staff": StaffApplicationModal,
+            "media": MediaApplicationModal,
+            "support": SupportModal,
+            "report": ReportModal,
+        }
+        await interaction.response.send_modal(
+            modal_types[self.values[0]](self.language)
+        )

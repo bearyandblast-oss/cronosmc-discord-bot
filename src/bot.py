@@ -9,7 +9,7 @@ from src.commands.report import report
 from src.commands.rules import rules
 from src.commands.staff import staff
 from src.commands.support import support
-from src.ticket_panel import RequestPanelView
+from src.ticket_panel import RequestPanelView, TicketPanelView
 
 
 class CronosMCBot(commands.Bot):
@@ -30,6 +30,7 @@ class CronosMCBot(commands.Bot):
         for language in ("it", "en"):
             for category in ("staff", "media", "support", "report"):
                 self.add_view(RequestPanelView(category, language))
+            self.add_view(TicketPanelView(language))
 
         await self.tree.sync(guild=guild)
 
