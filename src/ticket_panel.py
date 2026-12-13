@@ -99,6 +99,47 @@ def request_embed(category: str, language: str) -> discord.Embed:
     return embed
 
 
+def ticket_panel_embed(language: str = "it") -> discord.Embed:
+    embed = branded_embed(
+        "CENTRO ASSISTENZA CRONOSMC" if language == "it"
+        else "CRONOSMC SUPPORT CENTER",
+        (
+            "Hai bisogno di una mano? Scegli qui sotto il tipo di richiesta: "
+            "si aprirà un ticket privato con lo staff."
+            if language == "it"
+            else "Need a hand? Choose a request type below to open a private "
+            "ticket with the staff team."
+        ),
+        language=language,
+        footer="CRONOSMC  •  TICKET CENTER",
+    )
+    embed.add_field(
+        name="🎫 APRI UNA RICHIESTA" if language == "it" else "🎫 OPEN A REQUEST",
+        value=(
+            "💬 **Supporto**  ·  Domande e problemi\n"
+            "🚨 **Segnalazione**  ·  Comportamenti scorretti\n"
+            "🛡️ **Staff**  ·  Candidature\n"
+            "🎬 **Media**  ·  Creator e collaborazioni"
+            if language == "it"
+            else "💬 **Support**  ·  Questions and issues\n"
+            "🚨 **Report**  ·  Rule violations\n"
+            "🛡️ **Staff**  ·  Applications\n"
+            "🎬 **Media**  ·  Creators and partnerships"
+        ),
+        inline=False,
+    )
+    embed.add_field(
+        name="🔒 PRIVATO" if language == "it" else "🔒 PRIVATE",
+        value=(
+            "La conversazione sarà visibile solo a te e allo staff."
+            if language == "it"
+            else "Only you and the staff team can see the conversation."
+        ),
+        inline=False,
+    )
+    return embed
+
+
 def meets_staff_age(value: str) -> bool:
     try:
         return int(value) >= 13
@@ -474,7 +515,7 @@ class OpenRequestButton(discord.ui.Button):
         super().__init__(
             label=copy["button"],
             style=discord.ButtonStyle.primary,
-            emoji="✦",
+            emoji=REQUEST_ICONS[category],
             custom_id=f"cronosmc:open:{category}:{language}",
         )
         self.category = category
@@ -496,3 +537,10 @@ class RequestPanelView(discord.ui.View):
     def __init__(self, category: str, language: str = "it"):
         super().__init__(timeout=None)
         self.add_item(OpenRequestButton(category, language))
+
+
+class TicketPanelView(discord.ui.View):
+    def __init__(self, language: str = "it"):
+        super().__init__(timeout=None)
+        for category in ("support", "report", "staff", "media"):
+            self.add_item(OpenRequestButton(category, language))

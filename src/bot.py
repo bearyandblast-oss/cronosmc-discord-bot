@@ -3,6 +3,7 @@ from discord.ext import commands
 
 from src.config import Settings, load_settings
 from src.commands.media import media
+from src.commands.panel import panel
 from src.commands.ping import ping
 from src.commands.report import report
 from src.commands.rules import rules
@@ -23,7 +24,7 @@ class CronosMCBot(commands.Bot):
             if self.settings.guild_id
             else None
         )
-        for command in (rules, staff, media, support, report, ping):
+        for command in (rules, staff, media, support, report, ping, panel):
             self.tree.add_command(command, guild=guild)
 
         for language in ("it", "en"):

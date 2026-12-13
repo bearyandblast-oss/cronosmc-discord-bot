@@ -1,6 +1,7 @@
 import discord
 
 from src.commands.media import media
+from src.commands.panel import panel
 from src.commands.report import report
 from src.commands.rules import rules_embed
 from src.commands.staff import staff
@@ -10,9 +11,11 @@ from src.ticket_panel import (
     REQUEST_COPY,
     OpenRequestButton,
     RequestPanelView,
+    TicketPanelView,
     meets_media_audience,
     meets_staff_age,
     request_embed,
+    ticket_panel_embed,
 )
 
 
@@ -41,6 +44,20 @@ def test_request_categories_are_separate_slash_commands() -> None:
         "support",
         "report",
     }
+
+
+def test_pannello_posts_persistent_multicategory_ticket_panel() -> None:
+    assert panel.name == "pannello"
+    for language in ("it", "en"):
+        view = TicketPanelView(language)
+        assert view.timeout is None
+        assert len(view.children) == 4
+        assert [button.custom_id for button in view.children] == [
+            f"cronosmc:open:{category}:{language}"
+            for category in ("support", "report", "staff", "media")
+        ]
+    assert "ticket privato" in ticket_panel_embed("it").description.lower()
+    assert "private ticket" in ticket_panel_embed("en").description.lower()
 
 
 def test_request_cards_have_brand_color_and_category_requirements() -> None:
